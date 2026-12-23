@@ -24,6 +24,9 @@ class Game(ShowBase):
         self.setup_crosshair()
         self.taskMgr.add(self.update, 'game_loop')
 
+    def select_block(self, block_type):
+        self.selected_block = block_type
+
     def load_model(self):
         self.models['stone'] = self.loader.loadModel('stone-block.glb')
         self.models['dirt'] = self.loader.loadModel('dirt-block.glb')
@@ -91,6 +94,10 @@ class Game(ShowBase):
             'w' : 'forward', 's': 'backward', 'a': 'left', 'd': 'right',
             'space': 'up', 'lshift': 'down',
         }
+        self.accept('1', self.select_block, ['grass'])
+        self.accept('2', self.select_block, ['dirt'])
+        self.accept('3', self.select_block, ['stone'])
+        self.accept('4', self.select_block, ['sand'])
 
         for key, action in keymap.items():
             self.accept(key, self.set_key, [action, True])
@@ -147,7 +154,7 @@ class Game(ShowBase):
         if self.ray_queue.getNumEntries() > 0:
             self.ray_queue.sortEntries()
             hit = self.ray_queue.getEntry(0)
-            block = hit.getIntoNodePath().getPhythonTag('owner')
+            block = hit.getIntoNodePath().getPythonTag('owner')
 
             if block and self.camera.getDistance(block) < 14:
                 block.removeNode()
@@ -157,12 +164,12 @@ class Game(ShowBase):
         if self.ray_queue.getNumEntries() > 0:
             self.ray_queue.sortEntries()
             hit = self.ray_queue.getEntry(0)
-            block = hit.getIntoNodePath().getPhythonTag('owner')
+            block = hit.getIntoNodePath().getPythonTag('owner')
 
             if block and self.camera.getDistance(block) < 14:
                 normal = hit.getSurfaceNormal(self.render)
                 new_pos = block.getPos() + normal * 2
-                self.create_block(new_pos.x, new_pos.y, new_pos.z, self.selected_block)
+                self.create_blocks(new_pos.x, new_pos.y, new_pos.z, self.selected_block)
 
     def setup_crosshair(self):
         crosshair = OnscreenImage(image='crosshair.png', pos=(0,0,0), scale=0.05)
